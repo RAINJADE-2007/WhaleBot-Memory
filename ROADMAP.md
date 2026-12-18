@@ -1,7 +1,7 @@
 # WhaleBot-Memory T2 工程路线图与协作说明
 
 - 日期：2026-12-18
-- 分支：t2-optimization（基线 main @ 6183eb8）
+- 分支：t2-optimization（基线 main @ 6183eb8；提交 bb87986；后续文档核对提交见分支 HEAD）
 - 赛道：**T2「越用越懂你」**（借鉴 T5 的纠错与遗忘机制）；原题不变
 - 当前证据入口：[README](README.md) · [项目报告](PROJECT_REPORT.md) · [一页纸](docs/T2_MEMORY_CARD.md) · [Demo 稿](docs/T2_DEMO_SCRIPT.md) · [Q&A](docs/T2_QA.md) · [MemoraX 接入](docs/T2_MEMORAX.md) · [评审说明](docs/T2_REVIEW_REPORT.md) · [演示快照](docs/t2_demo_snapshot/t2_report.json)
 
@@ -162,8 +162,8 @@ python -B -X utf8 tools/eval_t2_replay.py --backend memorax --strict
 
 **D. 证据与复现**
 - [x] T2 验收 12/12；测试 86 项；旧 111 基线；Demo exit 0；MemoraX mock。
-- [ ] 在干净克隆上复跑全部命令（旧 111 + T2 验收 + 86 测试 + Demo + mock）。
-- [ ] git status 干净；无未提交修复；无残留临时目录；无 .db/日志/密钥/个人路径/真实聊天。
+- [x] 在干净导出树（git archive HEAD，bb87986）上复跑全部命令：旧 111 + T2 验收 12/12 + 86 测试 + Demo + mock 全部通过（本机沙箱不允许本地 git clone，用导出树等价验证；记录见 _whalebot_review/t2_final_verification.txt）。
+- [x] git status 干净；无未提交修复；无残留临时目录；无 .db/日志/密钥/个人路径/真实聊天（提交 bb87986 后复跑）。
 - [x] 冻结样本未改（FROZEN 校验通过）；旧断言/阈值未改。
 - [ ] 真实 MemoraX smoke 命令/结果（或待验证说明）在文档中。
 - [x] 版本/commit/日期/Python 版本/模式写入报告与测试输出；未验证项单列。

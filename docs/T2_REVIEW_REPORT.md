@@ -2,7 +2,7 @@
 
 | 项目 | 内容 |
 |---|---|
-| 评审对象 | WhaleBot-Memory（分支 t2-optimization；基线 main @ 6183eb8） |
+| 评审对象 | WhaleBot-Memory（分支 t2-optimization；基线 main @ 6183eb8；提交 bb87986） |
 | 赛道 | **T2「越用越懂你」**（借鉴 T5 纠错/遗忘）；原题不变 |
 | 日期 | 2026-12-18 |
 | 结论 | 旧 0.22.2 插件保留并修复三类审计问题；T2 长期记忆原型已落库并可复现（12 项验收、86 项测试、旧 111 回归通过）；文档/快照/演示材料已补齐；真实 MemoraX 未验证；旧插件仍有剩余局限，已如实列出 |
@@ -113,6 +113,7 @@
 | tools/check_memorax.py --mock / --mock --write | PASS，exit 0（mock-local，非真实服务） |
 | tools/check_memorax.py --config-only（无 Key） | 预期失败，exit 2 |
 | 真实 MemoraX 调用 | **未运行**（无 Key） |
+| 干净导出树复跑（git archive HEAD，bb87986） | 86 测试、T2 验收 12/12、旧基线 25/34/52、Demo exit 0、mock PASS；无 run/与旧残留 |
 
 ---
 
@@ -131,8 +132,8 @@
 
 1. 拿 Key 跑真实 MemoraX：check_memorax --config-only / 只读 / --write；demo_t2.py --backend memorax；eval_t2_replay.py --backend memorax --strict；把脱敏结果补进文档/视频；拿不到就保持待 Key。
 2. 录制 ≤10 分钟视频（按 docs/T2_DEMO_SCRIPT.md）；现场答辩演练；离线录屏兜底。
-3. 分支 push 并开 PR（t2-optimization → main）；确认仓库公开可见、README 与链接正常。
-4. 干净克隆复跑：T2 验收 12/12、86 测试、旧 111、Demo、mock。
+3. 分支 push 并开 PR（t2-optimization → main；本地提交 bb87986）；确认仓库公开可见、README 与链接正常。注意：本机沙箱不允许本地 git clone，已用 git archive 导出 HEAD 到全新目录复跑通过（86 测试、T2 验收 12/12、旧 111、Demo、mock）；push 后可在 GitHub 真正 clone 复跑一次。
+4. ~~干净克隆复跑~~ 已用干净导出树完成（见 §6）；push 后再在 GitHub clone 复核一次。
 5. 后续排期：旧插件剩余局限（非主人删除来源、双召回路径、探针日志、旧表清理）、AstrBot 运行态、LLM 抽取/最终回复、30 天长周期。
 6. 旧 55 分自评不再引用；对外只用实测与明确标注的未验证项。
 
