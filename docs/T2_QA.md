@@ -263,7 +263,7 @@ python -B -X utf8 tools/eval_shared_interests.py --strict# 52/52
 
 **建议口径**：「我们把所有结论分成三类并逐项标注：①已验证（本机实测：T2 验收 12/12、86 项测试、旧 111/111、Demo、mock）；②已实现待真实验证（MemoraX 适配器、真实模式 filters/配额/延迟、云端删除）；③未做/待办（LLM 抽取与最终回复、AstrBot 运行态、旧插件剩余局限、30 天长周期）。预置/现场、sim/真实/empty、确定性预览/LLM、旧 55 分废弃都在文档与口播写明；拿不到 Key 就标待验证，不用 sim 冒充真实。旧插件没修完的也逐条列出。」
 
-**证据**：README 状态卡/5.2；PROJECT_REPORT §7；T2_REVIEW_REPORT §4.3/§7；T2_MEMORAX §8；T2_QA 本页。
+**证据**：README 状态卡/5.2；PROJECT_REPORT §7；T2_REVIEW_REPORT §4.3/§6；T2_MEMORAX §8；T2_QA 本页。
 
 **不要说**：「全部验证完成」「真实服务没问题」「旧插件都修好了」；不要把未做项说成已完成。
 

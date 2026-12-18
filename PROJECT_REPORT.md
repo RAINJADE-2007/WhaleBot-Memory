@@ -33,7 +33,7 @@
   - 「本版本未接入 MemoraX」→ 旧 0.22.2 插件本身不直接调用 MemoraX；T2 原型通过 t2_memorax.py 适配器接入（sim/memorax/empty）；真实服务待 Key 验证。
   - 「52/52」→ 那只是 shared_interests 一组；三组合计 111/111（choice 25 + judgment 34 + shared 52）。
   - 旧 55 分自评与目标 93 → 主观估分、无实测依据、内部矛盾；**已废弃，不作为成绩或卖点**（见附录 A）。
-- 旧插件修复（task-6）已落地；本轮按用户要求保持 T2 原题，仅交付 T2 相关内容；分支与历史说明见 docs/T2_REVIEW_REPORT.md。
+- 旧插件修复（task-6）已落地；本轮保持 T2 原题，仅交付 T2 相关内容；评审说明见 docs/T2_REVIEW_REPORT.md。
 
 ---
 
@@ -174,7 +174,7 @@
 - 双召回路径（默认 QQ vs orchestrator）行为不一致；群聊/复习隔离、私有日志探针（context_probe_enabled）等旧问题仍在。
 - 其他多表清理/TTL、错误处理、回填异常文本、config 忽略等仅部分处理（本轮已在 .gitignore 补 config*.json）；旧表长期清理未做。
 - AstrBot 运行态未测；webchat 命令鉴权沿用原逻辑；旧 111 只覆盖 CompanionState 上下文文本，不测 main/graph/profile/删除级联/真实 MemoraX。
-- 本轮按用户要求保持 T2 原题；其他方向未合并到本 T2 分支，不作为 T2 证据（见 docs/T2_REVIEW_REPORT.md）。
+- 本轮保持 T2 原题；评审口径与边界见 docs/T2_REVIEW_REPORT.md。
 
 ---
 

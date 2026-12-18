@@ -322,7 +322,7 @@ WhaleBot-Memory/
 │   ├── T2_DEMO_SCRIPT.md      # 10 分钟视频 + 现场答辩 + 兜底
 │   ├── T2_QA.md               # 20 题答辩 Q&A
 │   ├── T2_MEMORAX.md          # MemoraX 接入说明与待验证清单
-│   ├── T2_REVIEW_REPORT.md    # 改了什么/没改什么/旧插件局限/分支说明
+│   ├── T2_REVIEW_REPORT.md    # 改了什么/没改什么/旧插件局限/验证与待办
 │   ├── t2_demo_snapshot/      # 四文件快照（report/transcript/profile/day7_context）
 │   └── 角色优化第*_20261213/  # 旧 111 离线冻结样本（回归基线）
 ├── tests/                     # 86 项测试（memory/scenario/memorax/plugin_fixes）
