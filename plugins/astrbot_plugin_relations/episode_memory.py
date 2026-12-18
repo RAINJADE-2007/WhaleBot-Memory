@@ -418,6 +418,12 @@ class EpisodeMemoryMixin(PrivateMemoryMixin):
                 for job in conn.execute('SELECT key,payload FROM memory_jobs').fetchall():
                     if str(json.loads(job['payload']).get('sender'))==str(qq):
                         conn.execute('DELETE FROM memory_jobs WHERE key=?',(job['key'],))
+        # 遗忘/清空时一并清掉反复活 block 摘要（person 为明文 QQ；qq=None 表示全清）
+        if conn.execute("SELECT 1 FROM sqlite_master WHERE name='private_memory_blocks'").fetchone():
+            if qq is None:
+                conn.execute('DELETE FROM private_memory_blocks')
+            else:
+                conn.execute('DELETE FROM private_memory_blocks WHERE person=?',(str(qq),))
         if qq is None:
             conn.execute('DELETE FROM relation_event_claims')
             conn.execute('DELETE FROM profile_claims')

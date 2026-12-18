@@ -10,8 +10,9 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import sys
-import tempfile
 from unittest.mock import patch
+
+from _eval_tmp import eval_workdir
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "docs/角色优化第四轮_20261213/选择留出样本.json"
@@ -130,7 +131,7 @@ def main():
     from companion_state import CompanionState
     if not callable(getattr(CompanionState, "interest_reply", None)):
         parser.error("该版本没有 interest_reply 接口")
-    with tempfile.TemporaryDirectory(dir=ROOT / "tools", prefix="choice-eval-") as tmp:
+    with eval_workdir(ROOT / "tools", "choice-eval-") as tmp:
         results = [score(case, markers, replay(CompanionState, Path(tmp)/f"{i}.db", data, case))
                    for i, case in enumerate(data["cases"])]
     report["source_sha256"] = {

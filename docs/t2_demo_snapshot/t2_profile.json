@@ -1,0 +1,313 @@
+{
+  "day7": {
+    "user_id": "t2:aduo",
+    "categories": {
+      "称呼": [
+        {
+          "local_id": "m-9aed7e94e639",
+          "kind": "profile",
+          "category": "称呼",
+          "slot": "称呼",
+          "value": "阿朵",
+          "text": "阿朵",
+          "source_id": "day-1",
+          "source_text": "我叫阿朵，12 月 16 日考高数，重点是定积分，想集中冲刺一下。",
+          "source_at": "2026-12-11T20:00:00Z",
+          "observed_at": "2026-12-11T20:00:00Z",
+          "citation": "[m-9aed7e94e639]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        }
+      ],
+      "目标": [
+        {
+          "local_id": "m-d0f53ecdd7d3",
+          "kind": "profile",
+          "category": "目标",
+          "slot": "高数考试",
+          "value": "12 月 16 日（周三）考高数，重点是定积分",
+          "text": "12 月 16 日（周三）考高数，重点是定积分",
+          "source_id": "day-1",
+          "source_text": "我叫阿朵，12 月 16 日考高数，重点是定积分，想集中冲刺一下。",
+          "source_at": "2026-12-11T20:00:00Z",
+          "observed_at": "2026-12-11T20:00:00Z",
+          "citation": "[m-d0f53ecdd7d3]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        }
+      ],
+      "偏好": [
+        {
+          "local_id": "m-854feae83fe9",
+          "kind": "profile",
+          "category": "偏好",
+          "slot": "讲题方式",
+          "value": "先给提示，再逐步讲解",
+          "text": "先给提示，再逐步讲解",
+          "source_id": "day-4",
+          "source_text": "讲题时先给我提示，别直接给答案。",
+          "source_at": "2026-12-14T20:00:00Z",
+          "observed_at": "2026-12-14T20:00:00Z",
+          "citation": "[m-854feae83fe9]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        },
+        {
+          "local_id": "m-ffb37198dd3a",
+          "kind": "profile",
+          "category": "偏好",
+          "slot": "学习时段",
+          "value": "晚上 8 点后，每次 40 分钟",
+          "text": "晚上 8 点后，每次 40 分钟",
+          "source_id": "day-6",
+          "source_text": "对了，以后改成晚上 8 点后学，每次 40 分钟。",
+          "source_at": "2026-12-15T21:00:00Z",
+          "observed_at": "2026-12-15T21:00:00Z",
+          "citation": "[m-ffb37198dd3a]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        }
+      ],
+      "牵挂": [
+        {
+          "local_id": "m-b128751bfc2e",
+          "kind": "profile",
+          "category": "牵挂",
+          "slot": "小满",
+          "value": "小满（室友/学习搭子）",
+          "text": "小满（室友/学习搭子）",
+          "source_id": "day-2",
+          "source_text": "小满是我室友，我们约好周三一起去图书馆复习。",
+          "source_at": "2026-12-12T20:00:00Z",
+          "observed_at": "2026-12-12T20:00:00Z",
+          "citation": "[m-b128751bfc2e]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        }
+      ],
+      "进展": [
+        {
+          "local_id": "m-85a7cc84ca3a",
+          "kind": "profile",
+          "category": "进展",
+          "slot": "定积分薄弱点",
+          "value": "定积分换元法连续错两次，总忘换上下限",
+          "text": "定积分换元法连续错两次，总忘换上下限",
+          "source_id": "day-3",
+          "source_text": "定积分换元法我总忘换上下限，已经错两次了。",
+          "source_at": "2026-12-13T20:00:00Z",
+          "observed_at": "2026-12-13T20:00:00Z",
+          "citation": "[m-85a7cc84ca3a]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        },
+        {
+          "local_id": "m-25059644f311",
+          "kind": "profile",
+          "category": "进展",
+          "slot": "考前计划",
+          "value": "考前想再刷一套定积分",
+          "text": "考前想再刷一套定积分",
+          "source_id": "day-7",
+          "source_text": "晚上 11 点后别发消息打扰我，也别催我进度；考前想再刷一套定积分。",
+          "source_at": "2026-12-16T08:00:00Z",
+          "observed_at": "2026-12-16T08:00:00Z",
+          "citation": "[m-25059644f311]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        }
+      ],
+      "边界": [
+        {
+          "local_id": "m-aec63f53ad90",
+          "kind": "profile",
+          "category": "边界",
+          "slot": "夜间与沟通边界",
+          "value": "23:00 后不打扰；不催促进度",
+          "text": "23:00 后不打扰；不催促进度",
+          "source_id": "day-7",
+          "source_text": "晚上 11 点后别发消息打扰我，也别催我进度；考前想再刷一套定积分。",
+          "source_at": "2026-12-16T08:00:00Z",
+          "observed_at": "2026-12-16T08:00:00Z",
+          "citation": "[m-aec63f53ad90]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        }
+      ]
+    },
+    "profile_count": 8,
+    "profile_coverage": [
+      "称呼",
+      "目标",
+      "偏好",
+      "牵挂",
+      "进展",
+      "边界"
+    ],
+    "details": [],
+    "detail_count": 0,
+    "backend": {
+      "backend": "sim",
+      "is_simulated": true,
+      "configured": true,
+      "records": 12,
+      "note": "offline lexical simulation, not MemoraX"
+    }
+  },
+  "after_correction": {
+    "user_id": "t2:aduo",
+    "categories": {
+      "称呼": [
+        {
+          "local_id": "m-9aed7e94e639",
+          "kind": "profile",
+          "category": "称呼",
+          "slot": "称呼",
+          "value": "阿朵",
+          "text": "阿朵",
+          "source_id": "day-1",
+          "source_text": "我叫阿朵，12 月 16 日考高数，重点是定积分，想集中冲刺一下。",
+          "source_at": "2026-12-11T20:00:00Z",
+          "observed_at": "2026-12-11T20:00:00Z",
+          "citation": "[m-9aed7e94e639]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        }
+      ],
+      "目标": [
+        {
+          "local_id": "m-d0f53ecdd7d3",
+          "kind": "profile",
+          "category": "目标",
+          "slot": "高数考试",
+          "value": "12 月 16 日（周三）考高数，重点是定积分",
+          "text": "12 月 16 日（周三）考高数，重点是定积分",
+          "source_id": "day-1",
+          "source_text": "我叫阿朵，12 月 16 日考高数，重点是定积分，想集中冲刺一下。",
+          "source_at": "2026-12-11T20:00:00Z",
+          "observed_at": "2026-12-11T20:00:00Z",
+          "citation": "[m-d0f53ecdd7d3]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        }
+      ],
+      "偏好": [
+        {
+          "local_id": "m-854feae83fe9",
+          "kind": "profile",
+          "category": "偏好",
+          "slot": "讲题方式",
+          "value": "先给提示，再逐步讲解",
+          "text": "先给提示，再逐步讲解",
+          "source_id": "day-4",
+          "source_text": "讲题时先给我提示，别直接给答案。",
+          "source_at": "2026-12-14T20:00:00Z",
+          "observed_at": "2026-12-14T20:00:00Z",
+          "citation": "[m-854feae83fe9]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        },
+        {
+          "local_id": "m-ffb37198dd3a",
+          "kind": "profile",
+          "category": "偏好",
+          "slot": "学习时段",
+          "value": "晚上 8 点后，每次 40 分钟",
+          "text": "晚上 8 点后，每次 40 分钟",
+          "source_id": "day-6",
+          "source_text": "对了，以后改成晚上 8 点后学，每次 40 分钟。",
+          "source_at": "2026-12-15T21:00:00Z",
+          "observed_at": "2026-12-15T21:00:00Z",
+          "citation": "[m-ffb37198dd3a]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        }
+      ],
+      "牵挂": [
+        {
+          "local_id": "m-b128751bfc2e",
+          "kind": "profile",
+          "category": "牵挂",
+          "slot": "小满",
+          "value": "小满（室友/学习搭子）",
+          "text": "小满（室友/学习搭子）",
+          "source_id": "day-2",
+          "source_text": "小满是我室友，我们约好周三一起去图书馆复习。",
+          "source_at": "2026-12-12T20:00:00Z",
+          "observed_at": "2026-12-12T20:00:00Z",
+          "citation": "[m-b128751bfc2e]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        }
+      ],
+      "进展": [
+        {
+          "local_id": "m-85a7cc84ca3a",
+          "kind": "profile",
+          "category": "进展",
+          "slot": "定积分薄弱点",
+          "value": "定积分换元法连续错两次，总忘换上下限",
+          "text": "定积分换元法连续错两次，总忘换上下限",
+          "source_id": "day-3",
+          "source_text": "定积分换元法我总忘换上下限，已经错两次了。",
+          "source_at": "2026-12-13T20:00:00Z",
+          "observed_at": "2026-12-13T20:00:00Z",
+          "citation": "[m-85a7cc84ca3a]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        },
+        {
+          "local_id": "m-25059644f311",
+          "kind": "profile",
+          "category": "进展",
+          "slot": "考前计划",
+          "value": "考前想再刷一套定积分",
+          "text": "考前想再刷一套定积分",
+          "source_id": "day-7",
+          "source_text": "晚上 11 点后别发消息打扰我，也别催我进度；考前想再刷一套定积分。",
+          "source_at": "2026-12-16T08:00:00Z",
+          "observed_at": "2026-12-16T08:00:00Z",
+          "citation": "[m-25059644f311]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        }
+      ],
+      "边界": [
+        {
+          "local_id": "m-0a7f01a954ae",
+          "kind": "profile",
+          "category": "边界",
+          "slot": "夜间与沟通边界",
+          "value": "22:30 后不打扰；不催促进度；周末可晚一点",
+          "text": "阿朵补充：以后 22:30 后不打扰，周末可以晚一点。",
+          "source_id": "correction-boundary",
+          "source_text": "阿朵补充：以后 22:30 后不打扰，周末可以晚一点。",
+          "source_at": "2026-12-16T08:10:00Z",
+          "observed_at": "2026-12-16T08:10:00Z",
+          "citation": "[m-0a7f01a954ae]",
+          "score": 22.0,
+          "source_kind": "user_statement"
+        }
+      ]
+    },
+    "profile_count": 8,
+    "profile_coverage": [
+      "称呼",
+      "目标",
+      "偏好",
+      "牵挂",
+      "进展",
+      "边界"
+    ],
+    "details": [],
+    "detail_count": 0,
+    "backend": {
+      "backend": "sim",
+      "is_simulated": true,
+      "configured": true,
+      "records": 13,
+      "note": "offline lexical simulation, not MemoraX"
+    }
+  },
+  "note": "开发者视图：六类画像槽位 + 细节记忆 + 来源；正文来自数据面（sim 模拟或 MemoraX）。"
+}

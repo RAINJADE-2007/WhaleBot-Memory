@@ -1367,6 +1367,11 @@ class CompanionState:
             db.execute('''CREATE TABLE IF NOT EXISTS companion_withdrawals(
                 person TEXT NOT NULL, source_key TEXT NOT NULL, scope_key TEXT NOT NULL,
                 PRIMARY KEY(person,source_key,scope_key))''')
+            # 整人清除时保留旧 source 的防重放墓碑：observations/withdrawals 可清空，
+            # 但重放旧 source 仍不能把已删除内容复活；新 source 不受影响。
+            db.execute('''CREATE TABLE IF NOT EXISTS companion_erased_sources(
+                person TEXT NOT NULL, source_key TEXT NOT NULL, scope_key TEXT NOT NULL,
+                PRIMARY KEY(person,source_key,scope_key))''')
 
     def observe(self, person, scope, source_id, text, *, viewer, speaker='user',
                 delivered=False, is_group=False, occurred_at=None, prompt=None, peers=()):
@@ -1394,8 +1399,11 @@ class CompanionState:
         family_key = _hash(family[1]) if family else ''
         with closing(sqlite3.connect(self.path)) as db, db:
             db.execute('BEGIN IMMEDIATE')
-            if db.execute('SELECT 1 FROM companion_withdrawals WHERE person=? AND source_key=? AND scope_key IN (?,?)',
-                          (_hash(person),source_key,_hash(scope),family_key)).fetchone():
+            replay_keys = (_hash(person), source_key, _hash(scope), family_key)
+            if (db.execute('SELECT 1 FROM companion_withdrawals WHERE person=? AND source_key=? AND scope_key IN (?,?)',
+                           replay_keys).fetchone()
+                    or db.execute('SELECT 1 FROM companion_erased_sources WHERE person=? AND source_key=? AND scope_key IN (?,?)',
+                                  replay_keys).fetchone()):
                 return False
             if observations[0]['kind']=='outcome':
                 trial = observations[0]
@@ -1452,6 +1460,52 @@ class CompanionState:
             return db.execute("UPDATE companion_observations SET observations='[]',occurred=0,speaker='' "
                               "WHERE observations!='[]' AND " + where +
                               " AND (source_key=? OR ref IN (" + markers + "))", (*args,source_key,*old_refs)).rowcount
+
+    def erase_person(self, person):
+        """Clear one person's observations and withdrawals; keep per-source tombstones.
+
+        Observations and withdrawal rows are deleted, while old source keys are
+        remembered in companion_erased_sources so replaying a historical source
+        cannot resurrect erased content. New sources after the erase are accepted.
+        Returns {'observations', 'withdrawals', 'tombstones'} counts.
+        """
+        if not isinstance(person, str) or not person.strip():
+            return {'observations': 0, 'withdrawals': 0, 'tombstones': 0}
+        person_key = _hash(person)
+        with closing(sqlite3.connect(self.path)) as db, db:
+            db.execute('BEGIN IMMEDIATE')
+            marks = set()
+            for source_key, scope_key, family_key in db.execute(
+                    'SELECT source_key,scope,family FROM companion_observations WHERE person=?',
+                    (person_key,)):
+                if not source_key:
+                    continue
+                marks.add((source_key, scope_key))
+                if family_key:
+                    marks.add((source_key, family_key))
+            for source_key, scope_key in db.execute(
+                    'SELECT source_key,scope_key FROM companion_withdrawals WHERE person=?',
+                    (person_key,)):
+                marks.add((source_key, scope_key))
+            before = db.execute(
+                'SELECT COUNT(*) FROM companion_erased_sources WHERE person=?',
+                (person_key,)).fetchone()[0]
+            if marks:
+                db.executemany(
+                    'INSERT OR IGNORE INTO companion_erased_sources VALUES(?,?,?)',
+                    [(person_key, source_key, scope_key)
+                     for source_key, scope_key in marks])
+            after = db.execute(
+                'SELECT COUNT(*) FROM companion_erased_sources WHERE person=?',
+                (person_key,)).fetchone()[0]
+            observations = db.execute(
+                'DELETE FROM companion_observations WHERE person=?',
+                (person_key,)).rowcount
+            withdrawals = db.execute(
+                'DELETE FROM companion_withdrawals WHERE person=?',
+                (person_key,)).rowcount
+            return {'observations': observations, 'withdrawals': withdrawals,
+                    'tombstones': max(0, after - before)}
 
     def set_topic(self,person,scope,ref,muted,*,viewer,peers=(),is_group=False):
         if (not _access(person,scope,viewer,is_group) or type(muted) is not bool

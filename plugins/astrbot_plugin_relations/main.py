@@ -219,7 +219,7 @@ DEFAULT_CONFIG = {
     "turn_continuation_cues": ["还有", "而且", "然后", "以及", "另外",
                                "顺便", "就是", "但是", "不过", "所以",
                                "因为", "如果", "其实", "那个", "的话"],
-    "bind_by_nick": True,          # 昵称对上无名节点时自动合并
+    "bind_by_nick": False,         # 默认不按昵称合并；需显式开启（/关系 绑定 或配置 True）
     "owner_lookup": True,          # 主人私聊提到名字时，顺手翻出那人的关系
     "owner_lookup_limit": 3,
     "half_life_days": 60,
@@ -288,6 +288,7 @@ class RelationGraph(BookLearningMixin, WorldLearningMixin, Star):
         self._memory_wake=asyncio.Event()
         state_db = self.cfg.get("short_state_db") or str(
             _DATA_ROOT / "plugin_data/relations/state.db")
+        self.state_db = str(state_db)
         self.deliveries=DeliveryLedger(state_db)
         try:
             from .companion_state import CompanionState
@@ -1874,7 +1875,7 @@ class RelationGraph(BookLearningMixin, WorldLearningMixin, Star):
         if sub in ("删空", "删空节点"):
             return self._cmd_delete_orphan(rest, sender)
         if sub in ("忘记", "忘光"):
-            return self._cmd_forget(sender)
+            return self._cmd_forget(sender, umo)
         if sub in ("查", "谁", "问"):
             return self._cmd_lookup(rest, sender)
         if sub in ("依据", "证据", "来源"):
@@ -1892,7 +1893,7 @@ class RelationGraph(BookLearningMixin, WorldLearningMixin, Star):
         if sub in ("出图", "图"):
             return self._cmd_graph(sender)
         if sub == "清空":
-            return self._cmd_clear(rest, sender)
+            return self._cmd_clear(rest, sender, umo)
         return self._cmd_help()
 
     # ---------- 网络/世界窗口指令 ----------
@@ -2268,9 +2269,102 @@ class RelationGraph(BookLearningMixin, WorldLearningMixin, Star):
         ok, msg = self.store.delete_orphan_person(name)
         return msg
 
-    def _cmd_forget(self, sender: str) -> str:
+    def _forget_scope_targets(self, sender: str, umo: str = ""):
+        """Exact private scopes + verified webchat account prefixes for sender."""
+        scopes, prefixes = [], []
+
+        def add_scope(value):
+            if (isinstance(value, str) and value.strip()
+                    and value.strip() not in scopes):
+                scopes.append(value.strip())
+
+        add_scope(umo)
+        if re.fullmatch(r"[1-9]\d{4,19}", str(sender or "")):
+            add_scope("napcat:FriendMessage:" + str(sender))
+            if sender == self.owner_qq:
+                add_scope(self._owner_umo())
+            links = self.cfg.get("verified_webchat_profiles") or {}
+            if isinstance(links, dict):
+                for user, person in links.items():
+                    if (person == sender and isinstance(user, str)
+                            and re.fullmatch(r"xiaochuang_[A-Za-z0-9_-]{8,128}", user)):
+                        prefix = "webchat:FriendMessage:webchat!" + user + "!"
+                        if prefix not in prefixes:
+                            prefixes.append(prefix)
+        return tuple(scopes), tuple(prefixes)
+
+    def _forget_runtime_state(self, sender: str, scopes=()):
+        targets = set(scopes or ())
+        if sender:
+            targets.add("napcat:FriendMessage:" + str(sender))
+        for scope in targets:
+            self._corrections.pop(scope, None)
+            self._turn_prefix.pop(scope, None)
+            self._turn_merge.pop(scope, None)
+            self._last_reply.pop(scope, None)
+            self._last_reply.pop(f"{scope}:{sender}", None)
+        self._agency_pending.pop(sender, None)
+        self._cancel_agency_task(sender)
+        if sender == self.owner_qq:
+            self._last_owner_seen = 0.0
+
+    def _clear_runtime_state(self):
+        self._corrections.clear()
+        self._turn_prefix.clear()
+        self._turn_merge.clear()
+        self._agency_pending.clear()
+        for sender in list(self._agency_tasks):
+            self._cancel_agency_task(sender)
+        self._last_reply.clear()
+        self._last_owner_seen = 0.0
+        self._last_life_delivery = 0.0
+        self._book_topic_scopes = {}
+
+    @staticmethod
+    def _erase_summary(erased) -> list[str]:
+        labels = (
+            ("companion_observations", "companion 观察"),
+            ("companion_withdrawals", "撤回记录"),
+            ("short_state", "短期会话状态"),
+            ("emotion", "情绪状态"),
+            ("conversation_focus", "会话焦点"),
+            ("contact_preferences", "联系偏好"),
+            ("proactive_share_receipts", "主动分享回执"),
+            ("unified_deliveries", "投递回执"),
+        )
+        if not isinstance(erased, dict):
+            return []
+        return [f"{label} {erased[key]} 条" for key, label in labels
+                if erased.get(key)]
+
+    def _cmd_forget(self, sender: str, umo: str = "") -> str:
+        target_umo = str(umo or "").strip() or f"napcat:FriendMessage:{sender}"
+        scopes, prefixes = self._forget_scope_targets(sender, target_umo)
         n = self.store.forget(sender)
-        return f"清掉了，{n} 条。之后我只当你是个新朋友。"
+        failed = False
+        erased = {}
+        try:
+            try:
+                from .memory_erasure import erase_user
+            except ImportError:
+                from memory_erasure import erase_user
+            erased = erase_user(self.state_db, sender, target_umo,
+                                companion=self.companion, scopes=scopes,
+                                scope_prefixes=prefixes)
+        except Exception as exc:
+            failed = True
+            logger.warning("[relations] 用户状态清除失败: %s", type(exc).__name__)
+        self._forget_runtime_state(sender, scopes)
+        parts = [f"关系图（关系/情景/画像/来源）已清，关系边 {n} 条"]
+        detail = self._erase_summary(erased)
+        if erased.get("tombstones_added"):
+            detail.append(f"旧来源防重放标记保留 {erased['tombstones_added']} 个")
+        if detail:
+            parts.append("、".join(detail))
+        if failed:
+            parts.append("部分用户状态未能清除（已记录日志）")
+        return ("已清掉：" + "；".join(parts)
+                + "。world/books/life_state 等全局资料保留。之后我只当你是个新朋友。")
 
     def _cmd_lookup(self, name: str, sender: str) -> str:
         if not name:
@@ -2400,13 +2494,34 @@ class RelationGraph(BookLearningMixin, WorldLearningMixin, Star):
             f"{stats.get('edges_shown')} 条边")
         return out
 
-    def _cmd_clear(self, rest: str, sender: str) -> str:
+    def _cmd_clear(self, rest: str, sender: str, umo: str = "") -> str:
         if sender != self.owner_qq:
             return "只有主人能清空。"
         if rest.strip() != "确认":
             return "真清空就发「/关系 清空 确认」，这一步不可撤销。"
         n = self.store.clear_all()
-        return f"清掉了，{n} 条关系。"
+        failed = False
+        erased = {}
+        try:
+            try:
+                from .memory_erasure import erase_all
+            except ImportError:
+                from memory_erasure import erase_all
+            erased = erase_all(self.state_db)
+        except Exception as exc:
+            failed = True
+            logger.warning("[relations] 全量状态清除失败: %s", type(exc).__name__)
+        self._clear_runtime_state()
+        parts = [f"关系图（关系/情景/画像/来源/原始消息/任务）已清，关系边 {n} 条"]
+        detail = self._erase_summary(erased)
+        if erased.get("companion_erased_sources"):
+            detail.append(f"旧来源防重放标记 {erased['companion_erased_sources']} 个")
+        if detail:
+            parts.append("、".join(detail))
+        if failed:
+            parts.append("部分用户状态未能清除（已记录日志）")
+        return ("已清空：" + "；".join(parts)
+                + "。life_state、world/books 资料、配对关系保留，这一步不可撤销。")
 
     def _cmd_help(self) -> str:
         return ("关系指令（私聊）：\n"
