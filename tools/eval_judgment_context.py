@@ -11,10 +11,10 @@ from html import escape
 import json
 from pathlib import Path
 import sys
-import tempfile
 from unittest.mock import patch
 
 from eval_choice_context import PEERS, ROOT, SCOPES
+from _eval_tmp import eval_workdir
 
 FIXTURE = ROOT / "docs/角色优化第五轮_20261213/判断留出样本.json"
 FROZEN = "e2e345abe0cb96733a973763b03787d4a295d7cadc874be02c44088d8f917493"
@@ -136,7 +136,7 @@ def main():
     if Path(companion_state.__file__).parent != source:
         parser.error("导入的角色模块与选定版本不一致")
     report["source_sha256"] = source_hashes(source)
-    with tempfile.TemporaryDirectory(dir=ROOT / "tools", prefix="judgment-eval-") as tmp:
+    with eval_workdir(ROOT / "tools", "judgment-eval-") as tmp:
         results = []
         for i, case in enumerate(data["cases"]):
             reference = replay(companion_state.CompanionState, Path(tmp) / f"{i}.db", data, case)

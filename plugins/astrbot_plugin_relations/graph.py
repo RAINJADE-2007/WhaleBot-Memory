@@ -838,7 +838,8 @@ class GraphStore(ProfileMemoryMixin, EpisodeMemoryMixin):
         self.half_life_days = max(1.0, float(cfg.get("half_life_days", 60)))
         self.decay_days = float(cfg.get("decay_days", 120))
         self.max_edges = max(1, int(cfg.get("max_edges", 3000)))
-        self.bind_by_nick = bool(cfg.get("bind_by_nick", True))
+        # 默认不按昵称合并；只有显式配置 bind_by_nick=True 或 /关系 绑定 才合并身份
+        self.bind_by_nick = bool(cfg.get("bind_by_nick", False))
         self.on_error = cfg.get("on_error")
         if self.enabled:
             self._init()
@@ -965,8 +966,9 @@ class GraphStore(ProfileMemoryMixin, EpisodeMemoryMixin):
         except sqlite3.IntegrityError:
             return False
 
-    def _adopt_name(self, conn, person_id: int, name: str) -> bool:
-        """给有 QQ 的人加名字；名字若在空 QQ 节点上，先把空节点并进来。"""
+    def _adopt_name(self, conn, person_id: int, name: str, *,
+                    merge_orphan: bool = True) -> bool:
+        """给有 QQ 的人加名字；只有显式允许时才把空 QQ 节点并进来。"""
         name = clean_name(name)
         if not name:
             return False
@@ -978,6 +980,8 @@ class GraphStore(ProfileMemoryMixin, EpisodeMemoryMixin):
                 "SELECT id, qq FROM persons WHERE id = ?",
                 (row["person_id"],)).fetchone()
             if owner and not owner["qq"]:
+                if not merge_orphan:
+                    return False             # 默认不按昵称合并；等显式绑定确认
                 self._merge(conn, int(owner["id"]), int(person_id))
             else:
                 return False                 # 不抢另一个真人的名字
@@ -1009,7 +1013,8 @@ class GraphStore(ProfileMemoryMixin, EpisodeMemoryMixin):
             if row:
                 pid = row["id"]
                 if name:
-                    self._adopt_name(conn, pid, name)
+                    self._adopt_name(conn, pid, name,
+                                     merge_orphan=self.bind_by_nick)
                     # 之前只有 QQ 号当名字，现在有昵称了就换掉
                     if _QQ_RE.fullmatch(str(row["name"] or "")):
                         conn.execute("UPDATE persons SET name = ? WHERE id = ?",
@@ -1018,8 +1023,8 @@ class GraphStore(ProfileMemoryMixin, EpisodeMemoryMixin):
                 conn.commit()
                 return pid
 
-            # 只闻其名、还没对上 QQ 的节点，第一次见到本人说话就合并进来。
-            # 同名但不同人的概率很低，真错了可以用 /关系 绑定 手工纠正。
+            # 仅显式开启 bind_by_nick 时，才把同名、还没 QQ 的孤儿节点并到当前 QQ；
+            # 默认关闭，避免同名/改名把不同人合并；需要时用 /关系 绑定 显式确认。
             if name and self.bind_by_nick:
                 orphan = self._person_by_name(conn, name)
                 if orphan and orphan["qq"] is None:
@@ -1034,7 +1039,8 @@ class GraphStore(ProfileMemoryMixin, EpisodeMemoryMixin):
                 (qq, name or qq, now, now))
             pid = int(cur.lastrowid)
             # 没有昵称时把 QQ 也当名字登记，否则 /关系 查 <QQ> 查不回来
-            self._adopt_name(conn, pid, name or qq)
+            self._adopt_name(conn, pid, name or qq,
+                             merge_orphan=self.bind_by_nick)
             conn.commit()
             return pid
         except sqlite3.IntegrityError as exc:

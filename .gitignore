@@ -1,6 +1,20 @@
+# Environment / secrets
 .env*
+!.env.example
+
+# Local AstrBot / runtime config
+config.json
+config*.json
+
+# Local databases, caches, logs
 *.db*
 *.sqlite*
 __pycache__/
 *.log
 .venv/
+
+# Generated T2 run artifacts and temporary directories
+artifacts/
+.test-tmp/
+tools/*-eval-*/
+docs/t2_demo_snapshot/run/

@@ -12,7 +12,7 @@ CLAIM_SYSTEM = '''整理人物卡条目。输入只有目标用户的真实原�
 field 允许 outer_identity/outer_summary/outer_style/summary/style/recent/boundaries/rumors。
 每条只含一个可核对的说法，最多8条。source_type 为 event 或 episode，source_id必须照抄输入编号。
 quote必须连续原样摘自所选来源。episode来源还必须提供输入的revision。事件状态、时间以输入标记为准。
-外层仍不放联系方式、证件、密码、钱款、家庭住址；不从已有卡片本身制造证据。
+外层只放公开安全信息（身份/学校专业/中性风格）；健康/情绪/感情/家庭/住址位置/边界/传闻等敏感内容放内层 summary/style/recent/boundaries/rumors，不要放 outer_*，也不要放联系方式、证件、密码、钱款；不从已有卡片本身制造证据。
 不确定就不写；没有新信息返回空claims，不编造名字、身份、关系或授权。'''
 
 
